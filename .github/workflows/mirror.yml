@@ -1,0 +1,51 @@
+name: Mirror repositories
+
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.matrix.outputs.matrix }}
+    steps:
+      - name: Check out automation repository
+        uses: actions/checkout@v5
+
+      - name: Build mirror matrix
+        id: matrix
+        shell: bash
+        run: |
+          set -euo pipefail
+          matrix="$(jq -c '[.[] | select(.enabled == true)]' mirrors.json)"
+          echo "matrix=${matrix}" >> "${GITHUB_OUTPUT}"
+
+  mirror:
+    needs: prepare
+    if: ${{ needs.prepare.outputs.matrix != '[]' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        mirror: ${{ fromJson(needs.prepare.outputs.matrix) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    concurrency:
+      group: mirror-${{ matrix.mirror.destination }}
+      cancel-in-progress: false
+    steps:
+      - name: Check out automation repository
+        uses: actions/checkout@v5
+
+      - name: Mirror ${{ matrix.mirror.source }} to ${{ matrix.mirror.destination }}
+        env:
+          MIRROR_TOKEN: ${{ secrets.MIRROR_TOKEN }}
+        shell: bash
+        run: |
+          bash scripts/mirror.sh \
+            '${{ matrix.mirror.source }}' \
+            '${{ matrix.mirror.destination }}'
