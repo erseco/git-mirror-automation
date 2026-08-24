@@ -3,18 +3,28 @@
     "name": "exelearning",
     "source": "exelearning/exelearning",
     "destination": "erseco/exelearning",
-    "enabled": true
+    "enabled": true,
+    "prune": false
   },
   {
     "name": "moodle-mod-exelearning",
     "source": "exelearning/moodle-mod_exelearning",
     "destination": "erseco/moodle-mod_exelearning",
-    "enabled": true
+    "enabled": true,
+    "prune": false
   },
   {
     "name": "wp-exelearning",
     "source": "exelearning/wp-exelearning",
     "destination": "erseco/wp-exelearning",
-    "enabled": true
+    "enabled": true,
+    "prune": false
+  },
+  {
+    "name": "facturascripts",
+    "source": "NeoRazorX/facturascripts",
+    "destination": "erseco/facturascripts",
+    "enabled": true,
+    "prune": false
   }
 ]
