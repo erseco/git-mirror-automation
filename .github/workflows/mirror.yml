@@ -17,6 +17,21 @@ jobs:
       - name: Check out automation repository
         uses: actions/checkout@v7
 
+      - name: Validate mirror configuration
+        shell: bash
+        run: |
+          set -euo pipefail
+          jq -e '
+            type == "array" and
+            all(.[];
+              (.name | type == "string" and length > 0) and
+              (.source | type == "string" and length > 0) and
+              (.destination | type == "string" and length > 0) and
+              (.enabled | type == "boolean") and
+              (.prune | type == "boolean")
+            )
+          ' mirrors.json >/dev/null
+
       - name: Build mirror matrix
         id: matrix
         shell: bash
