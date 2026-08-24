@@ -4,5 +4,17 @@
     "source": "exelearning/exelearning",
     "destination": "erseco/exelearning",
     "enabled": true
+  },
+  {
+    "name": "moodle-mod-exelearning",
+    "source": "exelearning/moodle-mod_exelearning",
+    "destination": "erseco/moodle-mod_exelearning",
+    "enabled": true
+  },
+  {
+    "name": "wp-exelearning",
+    "source": "exelearning/wp-exelearning",
+    "destination": "erseco/wp-exelearning",
+    "enabled": true
   }
 ]
