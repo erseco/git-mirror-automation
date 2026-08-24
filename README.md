@@ -1,55 +1,99 @@
 # Git Mirror Automation
 
-Keep GitHub repositories synchronized as exact mirrors of upstream repositories.
+[![Mirror repositories](https://github.com/erseco/git-mirror-automation/actions/workflows/mirror.yml/badge.svg)](https://github.com/erseco/git-mirror-automation/actions/workflows/mirror.yml)
+[![GitHub last commit](https://img.shields.io/github/last-commit/erseco/git-mirror-automation)](https://github.com/erseco/git-mirror-automation/commits/main)
+[![GitHub](https://img.shields.io/github/license/erseco/git-mirror-automation)](https://github.com/erseco/git-mirror-automation)
 
-The automation copies all branches and tags from each source repository to its destination and removes destination branches or tags that no longer exist upstream.
+Automatically keep GitHub repositories synchronized with their upstream repositories.
+
+The automation mirrors **all branches and tags**, force-updates rewritten refs, and removes destination branches or tags that no longer exist in the source.
 
 ## Current mirrors
 
 | Source | Destination |
 | --- | --- |
-| `exelearning/exelearning` | `erseco/exelearning` |
+| [`exelearning/exelearning`](https://github.com/exelearning/exelearning) | [`erseco/exelearning`](https://github.com/erseco/exelearning) |
 
-Mirrors are defined in [`mirrors.json`](mirrors.json).
+Mirrors are configured in [`mirrors.json`](mirrors.json).
 
-## How it works
+## What it does
 
-The scheduled workflow runs every hour at minute 17 and can also be started manually from GitHub Actions.
+For every enabled mirror, the workflow:
 
-For each enabled entry in `mirrors.json`, the workflow:
+1. Fetches all branches from the source repository.
+2. Fetches all tags from the source repository.
+3. Force-updates the destination branches and tags when required.
+4. Creates new branches and tags that appear upstream.
+5. Deletes destination branches and tags that no longer exist upstream.
 
-1. Fetches every branch and tag from the source repository.
-2. Force-updates the corresponding branches and tags in the destination.
-3. Deletes destination branches and tags that no longer exist in the source.
+Only these refs are synchronized:
 
-Only `refs/heads/*` and `refs/tags/*` are mirrored. GitHub-specific internal refs, such as pull request refs, are intentionally excluded.
+```text
+refs/heads/*
+refs/tags/*
+```
+
+GitHub-specific internal refs such as pull request refs are intentionally excluded.
+
+The result is that the destination repository converges to the same Git branch and tag state as the source repository.
+
+## Schedule
+
+The workflow runs automatically every hour at minute `17`:
+
+```text
+HH:17
+```
+
+It can also be launched manually at any time.
+
+## Run manually
+
+Open the workflow:
+
+[**Actions → Mirror repositories**](https://github.com/erseco/git-mirror-automation/actions/workflows/mirror.yml)
+
+Then select:
+
+```text
+Run workflow
+```
+
+The workflow uses `workflow_dispatch`, so no commit or schedule trigger is required for a manual run.
 
 ## Authentication
 
-Create a fine-grained personal access token with access to every destination repository that this automation must update.
+The automation needs a token that can write to the destination repositories.
 
-The token needs:
+Create a **fine-grained personal access token** with access only to the repositories that will be used as mirror destinations.
 
-- Repository access: the destination repositories.
-- Repository permissions: `Contents: Read and write`.
+Required permission:
 
-Store it in this repository as an Actions secret named:
+```text
+Repository permissions
+└── Contents: Read and write
+```
+
+Store the token in this repository as an Actions secret named:
 
 ```text
 MIRROR_TOKEN
 ```
 
-Go to:
+Configure it at:
 
 ```text
-Settings → Secrets and variables → Actions → New repository secret
+Settings
+└── Secrets and variables
+    └── Actions
+        └── New repository secret
 ```
 
-Do not commit the token to this repository.
+Never commit the token to the repository.
 
-## Adding another mirror
+## Add another mirror
 
-Add another object to `mirrors.json`:
+Add another entry to [`mirrors.json`](mirrors.json):
 
 ```json
 {
@@ -60,7 +104,7 @@ Add another object to `mirrors.json`:
 }
 ```
 
-Example with multiple mirrors:
+For example:
 
 ```json
 [
@@ -79,57 +123,74 @@ Example with multiple mirrors:
 ]
 ```
 
-No workflow changes are required. Each enabled mirror becomes an independent matrix job.
+No workflow changes are required. The workflow dynamically builds a matrix from all enabled entries.
 
-Set `enabled` to `false` to temporarily disable a mirror without removing its configuration.
+Each mirror runs as an independent GitHub Actions job, so a failure in one repository does not prevent the others from running.
+
+To temporarily disable a mirror without deleting its configuration:
+
+```json
+"enabled": false
+```
 
 ## Destination repository requirements
 
-A destination repository should be treated as read-only for normal development. Local commits, branches, or tags may be overwritten or deleted by the next synchronization.
+Mirror destinations should be considered **read-only copies**.
 
-Branch rules must allow the token to:
+Any local branch, tag, or commit not present in the source may be overwritten or removed during the next synchronization.
+
+Repository rules must allow the mirror token to:
 
 - push directly to mirrored branches;
-- force-push when the upstream history changes;
-- delete branches that were removed upstream.
+- force-push when upstream rewrites history;
+- delete branches removed upstream.
 
-If branch protection or repository rules prevent one of these operations, the corresponding mirror job will fail rather than silently diverge from the source.
+If branch protection or a repository ruleset blocks an operation, the job fails instead of silently leaving the destination out of sync.
 
-## Manual execution
+## Local execution
 
-Open:
-
-```text
-Actions → Mirror repositories → Run workflow
-```
-
-## Local testing
-
-The mirror script can also be executed locally:
+The synchronization script can also be run manually:
 
 ```bash
 export MIRROR_TOKEN='your-token'
 bash scripts/mirror.sh upstream-owner/repository destination-owner/repository
 ```
 
-Be careful: this intentionally force-updates and prunes branches and tags in the destination repository.
+This command intentionally force-updates and prunes branches and tags in the destination repository.
+
+## Repository structure
+
+```text
+.
+├── .github/
+│   └── workflows/
+│       └── mirror.yml
+├── scripts/
+│   └── mirror.sh
+├── mirrors.json
+└── README.md
+```
+
+- `mirrors.json` contains the list of repositories to synchronize.
+- `mirror.yml` schedules and executes the mirrors using a GitHub Actions matrix.
+- `mirror.sh` contains the Git synchronization logic.
 
 ## Scope
 
-This project mirrors Git refs only:
+The project mirrors Git data reachable from branches and tags:
 
 - branches;
 - tags;
-- commit history reachable from those refs.
+- commit history.
 
-It does not mirror GitHub metadata such as:
+It does **not** mirror GitHub metadata such as:
 
 - issues;
 - pull requests;
 - releases;
 - repository settings;
 - Actions secrets;
-- branch protection or rulesets;
-- GitHub Pages settings.
+- branch protection rules or rulesets;
+- GitHub Pages configuration.
 
-Git LFS objects are not currently mirrored. Repositories using Git LFS require additional synchronization logic.
+Git LFS objects are not currently synchronized. Repositories that use Git LFS need additional mirroring logic.
