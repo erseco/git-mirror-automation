@@ -48,4 +48,5 @@ jobs:
         run: |
           bash scripts/mirror.sh \
             '${{ matrix.mirror.source }}' \
-            '${{ matrix.mirror.destination }}'
+            '${{ matrix.mirror.destination }}' \
+            '${{ matrix.mirror.prune }}'
