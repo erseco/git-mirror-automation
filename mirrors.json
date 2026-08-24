@@ -1,0 +1,8 @@
+[
+  {
+    "name": "exelearning",
+    "source": "exelearning/exelearning",
+    "destination": "erseco/exelearning",
+    "enabled": true
+  }
+]
