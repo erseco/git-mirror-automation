@@ -2,13 +2,19 @@
 
 set -euo pipefail
 
-if [[ $# -ne 2 ]]; then
-    echo "Usage: $0 <source-owner/repo> <destination-owner/repo>" >&2
+if [[ $# -lt 2 || $# -gt 3 ]]; then
+    echo "Usage: $0 <source-owner/repo> <destination-owner/repo> [prune]" >&2
     exit 64
 fi
 
 SOURCE_REPOSITORY="$1"
 DESTINATION_REPOSITORY="$2"
+PRUNE="${3:-true}"
+
+if [[ "${PRUNE}" != "true" && "${PRUNE}" != "false" ]]; then
+    echo "prune must be true or false." >&2
+    exit 64
+fi
 
 if [[ -z "${MIRROR_TOKEN:-}" ]]; then
     echo "MIRROR_TOKEN is required." >&2
@@ -39,10 +45,15 @@ git fetch \
     '+refs/heads/*:refs/heads/*' \
     '+refs/tags/*:refs/tags/*'
 
+PRUNE_ARGS=()
+if [[ "${PRUNE}" == "true" ]]; then
+    PRUNE_ARGS+=(--prune)
+fi
+
 git \
     -c http.extraHeader="${AUTH_HEADER}" \
     push \
-    --prune \
+    "${PRUNE_ARGS[@]}" \
     destination \
     '+refs/heads/*:refs/heads/*' \
     '+refs/tags/*:refs/tags/*'
