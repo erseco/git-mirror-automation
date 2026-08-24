@@ -2,7 +2,6 @@
 
 [![Mirror repositories](https://github.com/erseco/git-mirror-automation/actions/workflows/mirror.yml/badge.svg)](https://github.com/erseco/git-mirror-automation/actions/workflows/mirror.yml)
 [![GitHub last commit](https://img.shields.io/github/last-commit/erseco/git-mirror-automation)](https://github.com/erseco/git-mirror-automation/commits/main)
-[![GitHub](https://img.shields.io/github/license/erseco/git-mirror-automation)](https://github.com/erseco/git-mirror-automation)
 
 Automatically keep GitHub repositories synchronized with their upstream repositories.
 
@@ -24,7 +23,7 @@ For every enabled mirror, the workflow:
 2. Fetches all tags from the source repository.
 3. Force-updates the destination branches and tags when required.
 4. Creates new branches and tags that appear upstream.
-5. Deletes destination branches and tags that no longer exist upstream.
+5. Deletes destination branches and tags that no longer exist in the source.
 
 Only these refs are synchronized:
 
