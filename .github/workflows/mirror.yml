@@ -15,7 +15,7 @@ jobs:
       matrix: ${{ steps.matrix.outputs.matrix }}
     steps:
       - name: Check out automation repository
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       - name: Build mirror matrix
         id: matrix
@@ -39,7 +39,7 @@ jobs:
       cancel-in-progress: false
     steps:
       - name: Check out automation repository
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       - name: Mirror ${{ matrix.mirror.source }} to ${{ matrix.mirror.destination }}
         env:
