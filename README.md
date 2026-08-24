@@ -5,15 +5,16 @@
 
 Keeps GitHub forks synchronized with their upstream repositories.
 
-It mirrors all branches and tags, force-updates changed refs, and removes destination refs that no longer exist upstream.
+It mirrors all branches and tags and force-updates changed refs. Deletion of destination-only refs is controlled per mirror with `prune`.
 
 ## Mirrors
 
-| Source | Destination |
-| --- | --- |
-| [`exelearning/exelearning`](https://github.com/exelearning/exelearning) | [`erseco/exelearning`](https://github.com/erseco/exelearning) |
-| [`exelearning/moodle-mod_exelearning`](https://github.com/exelearning/moodle-mod_exelearning) | [`erseco/moodle-mod_exelearning`](https://github.com/erseco/moodle-mod_exelearning) |
-| [`exelearning/wp-exelearning`](https://github.com/exelearning/wp-exelearning) | [`erseco/wp-exelearning`](https://github.com/erseco/wp-exelearning) |
+| Source | Destination | Prune |
+| --- | --- | :---: |
+| [`exelearning/exelearning`](https://github.com/exelearning/exelearning) | [`erseco/exelearning`](https://github.com/erseco/exelearning) | `false` |
+| [`exelearning/moodle-mod_exelearning`](https://github.com/exelearning/moodle-mod_exelearning) | [`erseco/moodle-mod_exelearning`](https://github.com/erseco/moodle-mod_exelearning) | `false` |
+| [`exelearning/wp-exelearning`](https://github.com/exelearning/wp-exelearning) | [`erseco/wp-exelearning`](https://github.com/erseco/wp-exelearning) | `false` |
+| [`NeoRazorX/facturascripts`](https://github.com/NeoRazorX/facturascripts) | [`erseco/facturascripts`](https://github.com/erseco/facturascripts) | `false` |
 
 The list is configured in [`mirrors.json`](mirrors.json).
 
@@ -25,18 +26,22 @@ The workflow runs automatically every hour at minute `17` and can also be launch
 
 A repository secret named `MIRROR_TOKEN` is required. It must have `Contents: Read and write` permission on the destination repositories.
 
-To add another mirror, add an entry to [`mirrors.json`](mirrors.json):
+To add another mirror:
 
 ```json
 {
   "name": "example",
   "source": "upstream-owner/repository",
   "destination": "erseco/repository",
-  "enabled": true
+  "enabled": true,
+  "prune": false
 }
 ```
 
+- `prune: false`: update/create upstream branches and tags, but keep destination-only branches and tags.
+- `prune: true`: also delete destination-only branches and tags.
+
 > [!WARNING]
-> Destination repositories are treated as read-only mirrors. Branches and tags not present in the source may be overwritten or deleted.
+> Existing destination branches or tags with the same name as upstream refs can still be force-updated. Use destination repositories as managed mirrors.
 
 Only Git branches, tags, and their commit history are mirrored. Issues, pull requests, releases, repository settings, and other GitHub metadata are not synchronized.
