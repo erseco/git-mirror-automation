@@ -16,7 +16,8 @@ if [[ -z "${MIRROR_TOKEN:-}" ]]; then
 fi
 
 SOURCE_URL="https://github.com/${SOURCE_REPOSITORY}.git"
-DESTINATION_URL="https://x-access-token:${MIRROR_TOKEN}@github.com/${DESTINATION_REPOSITORY}.git"
+DESTINATION_URL="https://github.com/${DESTINATION_REPOSITORY}.git"
+AUTH_HEADER="Authorization: Basic $(printf 'x-access-token:%s' "${MIRROR_TOKEN}" | base64 | tr -d '\n')"
 WORKDIR="$(mktemp -d)"
 
 cleanup() {
@@ -38,7 +39,9 @@ git fetch \
     '+refs/heads/*:refs/heads/*' \
     '+refs/tags/*:refs/tags/*'
 
-git push \
+git \
+    -c http.extraHeader="${AUTH_HEADER}" \
+    push \
     --prune \
     destination \
     '+refs/heads/*:refs/heads/*' \
